@@ -42,33 +42,11 @@ static char	*update_stash(char *stash)
 char	*get_next_line(int fd)
 {
 	static char	*stash;
-	char		*buf;
-	char		*tmp;
-	ssize_t		bytes_read;
 	char		*line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (NULL);
-	buf = malloc(BUFFER_SIZE + 1);
-	if (!buf)
-		return (NULL);
-	bytes_read = 1;
-	while (!ft_strchr(stash, '\n') && bytes_read > 0)
-	{
-		bytes_read = read(fd, buf, BUFFER_SIZE);
-		if (bytes_read < 0)
-		{
-			free(buf);
-			free(stash);
-			stash = NULL;
-			return (NULL);
-		}
-		buf[bytes_read] = '\0';
-		tmp = ft_strjoin(stash, buf);
-		free(stash);
-		stash = tmp;
-	}
-	free(buf);
+	stash = ft_read_to_stash(fd, stash);
 	if (!stash)
 		return (NULL);
 	line = extract_line(stash);

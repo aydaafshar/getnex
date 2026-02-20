@@ -83,3 +83,31 @@ char	*ft_substr(char *s, unsigned int start, size_t len)
 	result[i] = '\0';
 	return (result);
 }
+
+char	*ft_read_to_stash(int fd, char *stash)
+{
+	char	*buf;
+	char	*tmp;
+	ssize_t	bytes_read;
+
+	buf = malloc(BUFFER_SIZE + 1);
+	if (!buf)
+		return (NULL);
+	bytes_read = 1;
+	while (!ft_strchr(stash, '\n') && bytes_read > 0)
+	{
+		bytes_read = read(fd, buf, BUFFER_SIZE);
+		if (bytes_read < 0)
+		{
+			free(buf);
+			free(stash);
+			return (NULL);
+		}
+		buf[bytes_read] = '\0';
+		tmp = ft_strjoin(stash, buf);
+		free(stash);
+		stash = tmp;
+	}
+	free(buf);
+	return (stash);
+}
